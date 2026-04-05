@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NUSACYBERA BETA V5</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Rajdhani:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root[data-theme="dark"]{--bg:#020810;--bg2:#050f1a;--bg3:#0a1628;--cyan:#00f5ff;--orange:#ff6b00;--border:rgba(0,245,255,0.2);--glass:rgba(0,245,255,0.05);--glass2:rgba(0,245,255,0.1);--text:#a0c4d8;--white:#e0f4ff;}
+:root[data-theme="light"]{--bg:#f0f8ff;--bg2:#ffffff;--bg3:#e0f0ff;--cyan:#0080ff;--orange:#ff6b00;--border:rgba(0,128,255,0.2);--glass:rgba(0,128,255,0.05);--glass2:rgba(0,128,255,0.1);--text:#4a6080;--white:#1a2840;}
+*{margin:0;padding:0;box-sizing:border-box;transition:background-color .3s,color .3s,border-color .3s;}
+body{background:var(--bg);color:var(--white);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;}
+[data-theme="dark"] body::before{content:'';position:fixed;top:0;left:0;width:100%;height:100%;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,245,255,0.015) 2px,rgba(0,245,255,0.015) 4px);pointer-events:none;z-index:9999;}
+.bg-grid{position:fixed;top:0;left:0;width:100%;height:100%;background-image:linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px);background-size:50px 50px;opacity:0.3;pointer-events:none;z-index:0;}
+/* NAVBAR */
+.navbar{position:fixed;top:0;left:0;right:0;z-index:100;background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 12px;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(10px);}
+.nav-logo{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:900;color:var(--cyan);text-shadow:0 0 20px var(--cyan);letter-spacing:1px;}
+.nav-logo span{color:var(--orange);}
+.nav-logo .beta{font-size:8px;background:var(--orange);color:#fff;padding:2px 4px;border-radius:3px;margin-left:4px;vertical-align:middle;}
+.nav-right{display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.nav-badge{font-family:'Share Tech Mono',monospace;font-size:9px;background:var(--glass2);border:1px solid var(--border);padding:3px 6px;border-radius:4px;color:var(--cyan);white-space:nowrap;}
+.nav-badge.owner{border-color:var(--orange);color:var(--orange);}
+.nav-badge.ceowner{border-color:#ff69b4;color:#ff69b4;}
+.nav-badge.admin{border-color:#ff00ff;color:#ff00ff;}
+.nav-badge.moderator{border-color:#00ff88;color:#00ff88;}
+.nav-badge.percobaan{border-color:#ffff00;color:#ffff00;}
+.btn-theme{background:var(--glass);border:1px solid var(--border);color:var(--cyan);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.btn-notif{background:var(--glass);border:1px solid var(--border);color:var(--cyan);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;}
+.notif-dot{position:absolute;top:2px;right:2px;width:7px;height:7px;background:#ff4444;border-radius:50%;display:none;}
+.btn-logout{background:transparent;border:1px solid rgba(255,100,0,0.4);color:var(--orange);padding:4px 8px;border-radius:4px;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:11px;white-space:nowrap;flex-shrink:0;}
+/* SEARCH BAR */
+.search-bar{position:fixed;top:52px;left:0;right:0;z-index:99;background:var(--bg2);border-bottom:1px solid var(--border);padding:8px 16px;display:none;}
+.search-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:8px 16px;color:var(--white);font-family:'Rajdhani',sans-serif;font-size:14px;outline:none;}
+.search-results{background:var(--bg2);border:1px solid var(--border);border-radius:8px;margin-top:6px;max-height:200px;overflow-y:auto;display:none;}
+.search-item{padding:10px 14px;cursor:pointer;border-bottom:1px solid var(--border);font-size:13px;}
+.search-item:hover{background:var(--glass);}
+/* MAIN */
+.main{padding-top:52px;min-height:100vh;position:relative;z-index:1;}
+.page{display:none;padding:16px;max-width:800px;margin:0 auto;animation:fadeIn .3s ease;}
+.page.active{display:block;}
+.page-content{padding-bottom:80px;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:var(--bg2);border-top:1px solid var(--border);display:flex;backdrop-filter:blur(10px);}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:8px 2px 6px;cursor:pointer;border:none;background:transparent;color:var(--text);transition:all .2s;}
+.nav-item.active,.nav-item:hover{color:var(--cyan);}
+.nav-item.active .nav-dot{background:var(--cyan);box-shadow:0 0 6px var(--cyan);}
+.nav-icon{font-size:16px;margin-bottom:2px;}
+.nav-label{font-size:8px;font-family:'Share Tech Mono',monospace;letter-spacing:0.5px;}
+.nav-dot{width:3px;height:3px;border-radius:50%;background:transparent;margin-top:2px;}
+/* LOGIN */
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.login-box{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:36px 28px;width:100%;max-width:400px;position:relative;overflow:hidden;}
+.login-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);}
+.login-title{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;color:var(--cyan);text-align:center;margin-bottom:4px;text-shadow:0 0 20px var(--cyan);}
+.login-beta{text-align:center;margin-bottom:4px;}
+.login-sub{text-align:center;color:var(--text);font-size:12px;margin-bottom:28px;font-family:'Share Tech Mono',monospace;}
+.tab-row{display:flex;gap:8px;margin-bottom:20px;}
+.tab-btn{flex:1;padding:9px;border:1px solid var(--border);background:transparent;color:var(--text);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:600;border-radius:6px;cursor:pointer;transition:all .3s;}
+.tab-btn.active{background:var(--glass2);border-color:var(--cyan);color:var(--cyan);}
+.form-group{margin-bottom:14px;}
+.form-label{font-size:11px;color:var(--text);font-family:'Share Tech Mono',monospace;margin-bottom:5px;display:block;}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:11px 14px;color:var(--white);font-family:'Rajdhani',sans-serif;font-size:14px;outline:none;transition:all .3s;}
+.form-input:focus{border-color:var(--cyan);box-shadow:0 0 8px rgba(0,245,255,0.15);}
+.btn-primary{width:100%;background:linear-gradient(135deg,rgba(0,245,255,0.2),rgba(0,245,255,0.05));border:1px solid var(--cyan);color:var(--cyan);padding:12px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;cursor:pointer;letter-spacing:2px;transition:all .3s;margin-top:6px;}
+.btn-primary:hover{background:rgba(0,245,255,0.25);}
+.btn-primary:disabled{opacity:0.5;cursor:not-allowed;}
+.alert{padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:14px;font-family:'Share Tech Mono',monospace;}
+.alert-error{background:rgba(255,50,50,0.1);border:1px solid rgba(255,50,50,0.3);color:#ff6666;}
+.alert-success{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);color:#00ff88;}
+/* CARDS */
+.sec-header{margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid var(--border);}
+.sec-title{font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:var(--cyan);}
+.sec-sub{color:var(--text);font-size:11px;font-family:'Share Tech Mono',monospace;margin-top:3px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;background:var(--cyan);}
+.card-title{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:700;color:var(--white);margin-bottom:6px;}
+.card-meta{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text);margin-bottom:8px;display:flex;align-items:center;flex-wrap:wrap;gap:6px;}
+.card-body{font-size:13px;color:var(--text);line-height:1.6;}
+.card-badge{display:inline-block;font-size:9px;padding:2px 7px;border-radius:4px;font-family:'Share Tech Mono',monospace;}
+.badge-owner{background:rgba(255,107,0,0.15);border:1px solid rgba(255,107,0,0.4);color:var(--orange);}
+.badge-ceowner{background:rgba(255,105,180,0.15);border:1px solid rgba(255,105,180,0.4);color:#ff69b4;}
+.badge-admin{background:rgba(255,0,255,0.1);border:1px solid rgba(255,0,255,0.3);color:#ff00ff;}
+.badge-mod{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);color:#00ff88;}
+.badge-percobaan{background:rgba(255,255,0,0.1);border:1px solid rgba(255,255,0,0.3);color:#ffff00;}
+.badge-member{background:var(--glass);border:1px solid var(--border);color:var(--text);}
+/* DASH */
+.dash-hero{background:linear-gradient(135deg,var(--bg3),var(--bg2));border:1px solid var(--border);border-radius:16px;padding:20px;margin-bottom:16px;text-align:center;position:relative;overflow:hidden;}
+.dash-hero::after{content:'BETA';position:absolute;bottom:-8px;right:-8px;font-family:'Orbitron',sans-serif;font-size:80px;font-weight:900;color:rgba(0,245,255,0.03);pointer-events:none;}
+.dash-username{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:900;color:var(--cyan);}
+.dash-role{margin-top:6px;}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px;}
+.stat-box{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:12px 8px;text-align:center;}
+.stat-num{font-family:'Orbitron',sans-serif;font-size:20px;font-weight:700;color:var(--cyan);}
+.stat-label{font-size:10px;color:var(--text);font-family:'Share Tech Mono',monospace;margin-top:3px;}
+/* FORMS */
+.form-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:18px;margin-bottom:16px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.form-textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--white);font-family:'Rajdhani',sans-serif;font-size:13px;outline:none;resize:vertical;min-height:70px;transition:all .3s;}
+.form-textarea:focus{border-color:var(--cyan);}
+.btn-submit{background:linear-gradient(135deg,rgba(0,245,255,0.15),rgba(0,245,255,0.05));border:1px solid var(--cyan);color:var(--cyan);padding:10px 20px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:2px;transition:all .3s;}
+.btn-submit:disabled{opacity:0.5;cursor:not-allowed;}
+.btn-danger{background:rgba(255,50,50,0.1);border:1px solid rgba(255,50,50,0.3);color:#ff6666;padding:5px 12px;border-radius:6px;font-size:11px;cursor:pointer;font-family:'Rajdhani',sans-serif;}
+/* LIKE */
+.like-row{display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border);}
+.btn-like{background:transparent;border:1px solid var(--border);color:var(--text);padding:5px 12px;border-radius:20px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:5px;transition:all .3s;font-family:'Rajdhani',sans-serif;}
+.btn-like.liked{background:rgba(255,50,50,0.15);border-color:#ff4466;color:#ff4466;}
+.btn-like:hover{border-color:#ff4466;color:#ff4466;}
+.btn-comment-toggle{background:transparent;border:1px solid var(--border);color:var(--text);padding:5px 12px;border-radius:20px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:5px;transition:all .3s;font-family:'Rajdhani',sans-serif;}
+.btn-comment-toggle:hover{border-color:var(--cyan);color:var(--cyan);}
+/* COMMENTS */
+.comment-section{margin-top:12px;border-top:1px solid var(--border);padding-top:12px;display:none;}
+.comment-item{display:flex;gap:8px;margin-bottom:10px;}
+.comment-avatar{width:28px;height:28px;border-radius:6px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--cyan);flex-shrink:0;font-family:'Orbitron',sans-serif;overflow:hidden;}
+.comment-body{flex:1;background:var(--bg3);border-radius:8px;padding:8px 10px;}
+.comment-user{font-family:'Orbitron',sans-serif;font-size:10px;color:var(--cyan);margin-bottom:3px;}
+.comment-text{font-size:12px;color:var(--text);}
+.comment-input-row{display:flex;gap:8px;margin-top:8px;}
+.comment-input{flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:8px 14px;color:var(--white);font-family:'Rajdhani',sans-serif;font-size:13px;outline:none;}
+.comment-input:focus{border-color:var(--cyan);}
+.btn-comment-send{background:var(--cyan);border:none;color:var(--bg);padding:8px 14px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:700;}
+/* MEMBER */
+.member-grid{display:grid;gap:10px;}
+.member-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:all .3s;}
+.member-card:hover{border-color:var(--cyan);transform:translateY(-1px);}
+.member-avatar{width:44px;height:44px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:16px;color:var(--cyan);flex-shrink:0;overflow:hidden;}
+.member-info{flex:1;}
+.member-name{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:var(--white);}
+.member-detail{font-size:11px;color:var(--text);margin-top:2px;}
+.online-indicator{width:8px;height:8px;border-radius:50%;background:#aaa;flex-shrink:0;}
+.online-indicator.online{background:#00ff88;box-shadow:0 0 6px #00ff88;}
+/* PROFILE MODAL */
+.modal-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);z-index:999;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay.show{display:flex;}
+.profile-modal{background:var(--bg2);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:24px;width:100%;max-width:500px;animation:slideUp .3s ease;}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 20px;}
+.profile-header{text-align:center;margin-bottom:20px;}
+.profile-avatar{width:70px;height:70px;border-radius:14px;background:var(--bg3);border:2px solid var(--cyan);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:28px;color:var(--cyan);margin:0 auto 12px;overflow:hidden;}
+.profile-name{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--white);}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.profile-item{background:var(--bg3);padding:10px;border-radius:8px;border:1px solid var(--border);}
+.profile-item-label{font-size:9px;color:var(--text);font-family:'Share Tech Mono',monospace;margin-bottom:3px;}
+.profile-item-value{font-size:13px;color:var(--white);}
+/* NOTIF PANEL */
+.notif-panel{position:fixed;top:52px;right:0;width:280px;background:var(--bg2);border:1px solid var(--border);border-radius:0 0 12px 12px;z-index:200;display:none;max-height:300px;overflow-y:auto;}
+.notif-panel.show{display:block;}
+.notif-header{padding:12px 14px;font-family:'Orbitron',sans-serif;font-size:11px;color:var(--cyan);border-bottom:1px solid var(--border);}
+.notif-item{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12px;cursor:pointer;}
+.notif-item:hover{background:var(--glass);}
+.notif-item.unread{background:var(--glass2);}
+.notif-time{font-size:10px;color:var(--text);margin-top:2px;font-family:'Share Tech Mono',monospace;}
+/* ADMIN */
+.admin-section{background:rgba(255,107,0,0.05);border:1px solid rgba(255,107,0,0.2);border-radius:12px;padding:16px;margin-bottom:16px;}
+.admin-title{font-family:'Orbitron',sans-serif;font-size:12px;color:var(--orange);margin-bottom:12px;letter-spacing:2px;}
+/* LOADING */
+.loading{text-align:center;padding:30px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:12px;}
+.loading::after{content:'';display:inline-block;width:16px;height:16px;border:2px solid var(--border);border-top-color:var(--cyan);border-radius:50%;animation:spin .8s linear infinite;margin-left:8px;vertical-align:middle;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:30px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:11px;}
+.toast{position:fixed;top:62px;left:50%;transform:translateX(-50%);background:var(--bg3);border:1px solid var(--cyan);color:var(--cyan);padding:8px 18px;border-radius:20px;font-family:'Share Tech Mono',monospace;font-size:11px;z-index:9998;opacity:0;transition:opacity .3s;white-space:nowrap;}
+.toast.show{opacity:1;}
+select.form-input{cursor:pointer;}
+.online-dot{width:7px;height:7px;background:#00ff88;border-radius:50%;display:inline-block;margin-right:5px;box-shadow:0 0 5px #00ff88;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.upload-area{border:2px dashed var(--border);border-radius:8px;padding:16px;text-align:center;cursor:pointer;transition:all .3s;margin-bottom:10px;position:relative;overflow:hidden;}
+.upload-area:hover{border-color:var(--cyan);background:var(--glass);}
+.upload-area input[type=file]{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+.upload-label{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text);margin-top:4px;}
+.upload-icon{font-size:24px;margin-bottom:4px;}
+.progress-bar{width:100%;height:3px;background:var(--bg3);border-radius:2px;margin-top:6px;overflow:hidden;display:none;}
+.progress-fill{height:100%;background:var(--cyan);border-radius:2px;transition:width .3s;width:0%;}
+.media-thumb{position:relative;margin-top:8px;}
+.remove-media{position:absolute;top:5px;right:5px;background:rgba(0,0,0,0.7);border:1px solid var(--border);color:#ff6666;border-radius:4px;padding:2px 7px;font-size:10px;cursor:pointer;}
+.media-img{width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin-top:8px;border:1px solid var(--border);display:block;cursor:pointer;}
+.media-vid{width:100%;border-radius:8px;margin-top:8px;border:1px solid var(--border);}
+.msg-bubble{max-width:75%;padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.5;}
+.msg-out{background:linear-gradient(135deg,rgba(0,245,255,0.2),rgba(0,245,255,0.1));border:1px solid var(--border);color:var(--white);align-self:flex-end;border-radius:12px 12px 2px 12px;}
+.msg-in{background:var(--bg3);border:1px solid var(--border);color:var(--white);align-self:flex-start;border-radius:12px 12px 12px 2px;}
+.msg-time{font-size:9px;color:var(--text);margin-top:3px;font-family:'Share Tech Mono',monospace;}
+.msg-wrap{display:flex;flex-direction:column;}
+.msg-wrap.out{align-items:flex-end;}
+.msg-wrap.in{align-items:flex-start;}
+.msg-sender{font-size:9px;color:var(--cyan);margin-bottom:2px;font-family:'Share Tech Mono',monospace;}
+.galeri-item{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;position:relative;}
+.galeri-item img,.galeri-item video{width:100%;height:130px;object-fit:cover;display:block;}
+.galeri-info{padding:8px;}
+.galeri-title{font-family:'Orbitron',sans-serif;font-size:10px;color:var(--white);margin-bottom:3px;}
+.galeri-meta{font-size:9px;color:var(--text);font-family:'Share Tech Mono',monospace;}
+.galeri-del{position:absolute;top:5px;right:5px;background:rgba(0,0,0,0.7);border:1px solid rgba(255,50,50,0.5);color:#ff6666;border-radius:4px;padding:2px 6px;font-size:10px;cursor:pointer;}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div id="toast" class="toast"></div>
+
+<!-- NOTIF PANEL -->
+<div class="notif-panel" id="notifPanel">
+  <div class="notif-header">🔔 NOTIFIKASI</div>
+  <div id="notifList"><div class="empty" style="padding:16px;">Tidak ada notifikasi</div></div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal" onclick="closeProfile(event)">
+  <div class="profile-modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="profile-header">
+      <div class="profile-avatar" id="modalAvatar"></div>
+      <div class="profile-name" id="modalName"></div>
+      <div style="margin-top:6px;" id="modalBadge"></div>
+    </div>
+    <div class="profile-grid" id="modalGrid"></div>
+    <div id="modalBio" style="background:var(--bg3);padding:12px;border-radius:8px;border:1px solid var(--border);font-size:13px;color:var(--text);margin-bottom:14px;"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <button id="modalWA" onclick="" style="background:linear-gradient(135deg,rgba(0,255,100,0.15),rgba(0,255,100,0.05));border:1px solid #00ff64;color:#00ff64;padding:10px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:10px;cursor:pointer;letter-spacing:1px;">🔗 SOCIAL</button>
+      <button id="modalChat" onclick="" style="background:linear-gradient(135deg,rgba(0,245,255,0.15),rgba(0,245,255,0.05));border:1px solid var(--cyan);color:var(--cyan);padding:10px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:10px;cursor:pointer;letter-spacing:1px;">💬 CHAT</button>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar" style="display:none;">
+  <div class="nav-logo">NUSA<span>CYBERA</span><span class="beta">BETA</span></div>
+  <div class="nav-right">
+    <button class="btn-theme" onclick="toggleTheme()" id="themeBtn">🌙</button>
+    <button class="btn-notif" onclick="toggleNotif()" id="notifBtn"><span>🔔</span><div class="notif-dot" id="notifDot"></div></button>
+    <button class="btn-theme" onclick="toggleSearch()">🔍</button>
+    <span class="nav-badge" id="navBadge"></span>
+    <button class="btn-logout" onclick="logout()">KELUAR</button>
+  </div>
+</nav>
+
+<!-- SEARCH -->
+<div class="search-bar" id="searchBar">
+  <input class="search-input" id="searchInput" placeholder="Cari member atau post..." oninput="doSearch(this.value)">
+  <div class="search-results" id="searchResults"></div>
+</div>
+
+<!-- LOGIN -->
+<div id="loginPage" class="login-wrap">
+  <div class="login-box">
+    <div class="login-title">NUSACYBERA</div>
+    <div class="login-beta"><span style="background:var(--orange);color:#fff;padding:2px 8px;border-radius:4px;font-size:11px;font-family:'Orbitron',sans-serif;">BETA V5</span></div>
+    <div class="login-sub" style="margin-top:6px;">// testing ground — fitur eksperimental</div>
+    <div class="tab-row">
+      <button class="tab-btn active" onclick="switchTab('login')">LOGIN</button>
+      <button class="tab-btn" onclick="switchTab('register')">REGISTER</button>
+    </div>
+    <div id="loginAlert"></div>
+    <div id="loginForm">
+      <div class="form-group"><label class="form-label">USERNAME</label><input type="text" class="form-input" id="loginUser" placeholder="username"></div>
+      <div class="form-group"><label class="form-label">PASSWORD</label><input type="password" class="form-input" id="loginPass" placeholder="password"></div>
+      <button class="btn-primary" onclick="doLogin()" id="btnLogin">MASUK</button>
+    </div>
+    <div id="registerForm" style="display:none;">
+      <div class="form-group"><label class="form-label">USERNAME</label><input type="text" class="form-input" id="regUser" placeholder="buat username"></div>
+      <div class="form-group"><label class="form-label">PASSWORD</label><input type="password" class="form-input" id="regPass" placeholder="buat password"></div>
+      <div class="form-group">
+        <label class="form-label">FOTO WAJAH (opsional)</label>
+        <div class="upload-area" id="faceUploadArea" style="padding:12px;">
+          <input type="file" id="facePhoto" accept="image/*" capture="user" onchange="previewFace(this)">
+          <div class="upload-icon">📷</div>
+          <div class="upload-label">Tap untuk foto wajah</div>
+        </div>
+        <div id="facePreviewWrap" style="display:none;position:relative;margin-top:6px;">
+          <img id="facePreviewImg" style="width:100%;max-height:140px;object-fit:cover;border-radius:8px;border:1px solid var(--border);">
+          <button class="remove-media" onclick="removeFace()">✕</button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="doRegister()" id="btnReg">DAFTAR</button>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div class="main" id="mainApp" style="display:none;">
+
+  <!-- DASHBOARD -->
+  <div class="page active page-content" id="pageDash">
+    <div class="dash-hero">
+      <div style="font-size:10px;color:var(--text);font-family:'Share Tech Mono',monospace;margin-bottom:6px;"><span class="online-dot"></span>ONLINE</div>
+      <div class="dash-username" id="dashUsername"></div>
+      <div class="dash-role" id="dashRole"></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="statMembers">-</div><div class="stat-label">MEMBER</div></div>
+      <div class="stat-box"><div class="stat-num" id="statPosts">-</div><div class="stat-label">POST</div></div>
+      <div class="stat-box"><div class="stat-num" id="statAnnounce">-</div><div class="stat-label">INFO</div></div>
+    </div>
+    <div id="adminPanel" style="display:none;">
+      <div class="admin-section">
+        <div class="admin-title">⚡ ADMIN PANEL</div>
+        <div id="adminMemberList"><div class="loading">memuat</div></div>
+      </div>
+    </div>
+    <div class="sec-header"><div class="sec-title">PENGUMUMAN TERBARU</div></div>
+    <div id="dashAnnounce"><div class="loading">memuat</div></div>
+  </div>
+
+  <!-- FORUM -->
+  <div class="page page-content" id="pageForum">
+    <div class="sec-header"><div class="sec-title">FORUM DISKUSI</div><div class="sec-sub">// diskusi & obrolan komunitas</div></div>
+    <div class="form-card">
+      <div class="form-group"><label class="form-label">JUDUL POST</label><input type="text" class="form-input" id="forumTitle" placeholder="judul diskusi..."></div>
+      <div class="form-group"><label class="form-label">ISI POST</label><textarea class="form-textarea" id="forumContent" placeholder="tulis diskusimu..." style="min-height:90px;"></textarea></div>
+      <button class="btn-submit" onclick="submitPost()" id="btnPost">KIRIM POST</button>
+    </div>
+    <div id="forumList"><div class="loading">memuat</div></div>
+  </div>
+
+  <!-- GALERI -->
+  <div class="page page-content" id="pageGaleri">
+    <div class="sec-header"><div class="sec-title">GALERI</div><div class="sec-sub">// foto & video komunitas</div></div>
+    <div class="form-card">
+      <div class="form-group"><label class="form-label">JUDUL</label><input type="text" class="form-input" id="galeriTitle" placeholder="judul foto / video..."></div>
+      <div class="form-group"><label class="form-label">DESKRIPSI (opsional)</label><textarea class="form-textarea" id="galeriDesc" placeholder="deskripsi..." style="min-height:50px;"></textarea></div>
+      <div class="form-group">
+        <label class="form-label">PILIH FOTO / VIDEO</label>
+        <div class="upload-area" id="galeriUploadArea">
+          <input type="file" id="galeriFile" accept="image/*,video/*" onchange="previewGaleri(this)">
+          <div class="upload-icon">🖼️</div>
+          <div class="upload-label">Tap untuk pilih foto atau video</div>
+        </div>
+        <div class="media-thumb" id="galeriThumb" style="display:none;">
+          <img id="galeriImgPreview" class="media-img" style="display:none;">
+          <video id="galeriVidPreview" class="media-vid" controls style="display:none;"></video>
+          <button class="remove-media" onclick="removeGaleri()">✕ HAPUS</button>
+        </div>
+        <div class="progress-bar" id="galeriProgress"><div class="progress-fill" id="galeriProgressFill"></div></div>
+      </div>
+      <button class="btn-submit" onclick="submitGaleri()" id="btnGaleri">UPLOAD</button>
+    </div>
+    <div id="galeriList"><div class="loading">memuat</div></div>
+  </div>
+
+  <!-- MEMBER -->
+  <div class="page page-content" id="pageMember">
+    <div class="sec-header"><div class="sec-title">DIREKTORI MEMBER</div><div class="sec-sub">// tap member untuk lihat profil</div></div>
+    <div class="member-grid" id="memberList"><div class="loading">memuat</div></div>
+  </div>
+
+  <!-- PENGUMUMAN -->
+  <div class="page page-content" id="pageAnnounce">
+    <div class="sec-header"><div class="sec-title">PENGUMUMAN</div><div class="sec-sub">// informasi komunitas</div></div>
+    <div id="announceForm" style="display:none;">
+      <div class="form-card">
+        <div class="admin-title" style="margin-bottom:10px;">⚡ BUAT PENGUMUMAN</div>
+        <div class="form-group"><label class="form-label">JUDUL</label><input type="text" class="form-input" id="annTitle" placeholder="judul pengumuman"></div>
+        <div class="form-group"><label class="form-label">ISI</label><textarea class="form-textarea" id="annContent" placeholder="isi pengumuman..." style="min-height:90px;"></textarea></div>
+        <button class="btn-submit" onclick="submitAnnounce()">POSTING</button>
+      </div>
+    </div>
+    <div id="announceList"><div class="loading">memuat</div></div>
+  </div>
+
+  <!-- PROFIL -->
+  <div class="page page-content" id="pageProfil">
+    <div class="sec-header"><div class="sec-title">BIODATA SAYA</div><div class="sec-sub">// profil member</div></div>
+    <div id="bioView" style="display:none;">
+      <div class="card" style="margin-bottom:14px;">
+        <div style="text-align:center;margin-bottom:14px;">
+          <div class="member-avatar" style="width:60px;height:60px;margin:0 auto 10px;font-size:24px;" id="bioAvatar"></div>
+          <div style="font-family:'Orbitron',sans-serif;font-size:16px;font-weight:700;color:var(--white);" id="bioViewName"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <div style="background:var(--bg3);padding:9px;border-radius:8px;border:1px solid var(--border);"><div style="font-size:9px;color:var(--text);font-family:'Share Tech Mono',monospace;margin-bottom:3px;">USIA</div><div style="font-size:14px;color:var(--white);" id="bioViewAge">-</div></div>
+          <div style="background:var(--bg3);padding:9px;border-radius:8px;border:1px solid var(--border);"><div style="font-size:9px;color:var(--text);font-family:'Share Tech Mono',monospace;margin-bottom:3px;">KOTA</div><div style="font-size:14px;color:var(--white);" id="bioViewCity">-</div></div>
+        </div>
+        <div style="background:var(--bg3);padding:10px;border-radius:8px;border:1px solid var(--border);margin-bottom:8px;"><div style="font-size:9px;color:var(--text);font-family:'Share Tech Mono',monospace;margin-bottom:4px;">BIO</div><div style="font-size:13px;color:var(--text);" id="bioViewBio">-</div></div>
+        <div style="background:var(--bg3);padding:9px;border-radius:8px;border:1px solid var(--border);"><div style="font-size:9px;color:var(--text);font-family:'Share Tech Mono',monospace;margin-bottom:3px;">SOCIAL</div><div style="font-size:12px;color:var(--cyan);" id="bioViewSocial">-</div></div>
+      </div>
+      <button class="btn-submit" onclick="editBiodata()" style="width:100%;">EDIT BIODATA</button>
+    </div>
+    <div id="bioForm">
+      <div class="form-card">
+        <div class="form-group"><label class="form-label">NAMA LENGKAP</label><input type="text" class="form-input" id="bioName" placeholder="nama lengkap"></div>
+        <div class="form-row">
+          <div class="form-group"><label class="form-label">USIA</label><input type="number" class="form-input" id="bioAge" placeholder="umur"></div>
+          <div class="form-group"><label class="form-label">KOTA</label><input type="text" class="form-input" id="bioCity" placeholder="kota asal"></div>
+        </div>
+        <div class="form-group"><label class="form-label">BIO</label><textarea class="form-textarea" id="bioBio" placeholder="ceritakan tentang dirimu..."></textarea></div>
+        <div class="form-group"><label class="form-label">SOCIAL LINK</label><input type="text" class="form-input" id="bioSocial" placeholder="link instagram / sosmed"></div>
+        <button class="btn-submit" onclick="saveBiodata()">SIMPAN BIODATA</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="page page-content" id="pageChat">
+    <div class="sec-header">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button onclick="backFromChat()" style="background:var(--glass);border:1px solid var(--border);color:var(--cyan);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;">←</button>
+        <div>
+          <div class="sec-title" id="chatWithName">CHAT</div>
+          <div class="sec-sub" id="chatWithRole"></div>
+        </div>
+      </div>
+    </div>
+    <div id="chatMessages" style="min-height:200px;max-height:45vh;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;padding:4px 0;">
+      <div class="loading">memuat</div>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <input class="comment-input" id="chatInput" placeholder="tulis pesan..." style="flex:1;" onkeydown="if(event.key==='Enter')sendMessage()">
+      <button class="btn-comment-send" onclick="sendMessage()">↑</button>
+    </div>
+  </div>
+
+  <!-- FEEDBACK -->
+  <div class="page page-content" id="pageFeedback">
+    <div class="sec-header"><div class="sec-title">FEEDBACK</div><div class="sec-sub">// laporkan masalah atau bug</div></div>
+    <div class="card" style="text-align:center;margin-bottom:14px;">
+      <div style="font-size:28px;margin-bottom:10px;">🐛</div>
+      <div style="font-family:'Orbitron',sans-serif;font-size:13px;color:var(--cyan);margin-bottom:6px;">ADA MASALAH?</div>
+      <div style="font-size:12px;color:var(--text);line-height:1.6;margin-bottom:16px;">Hubungi Owner atau Ce-Owner via WhatsApp. Sertakan screenshot dan penjelasan detail.</div>
+      <div style="display:grid;gap:10px;">
+        <div style="background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--orange);margin-bottom:5px;">👑 OWNER</div>
+          <div style="font-family:'Orbitron',sans-serif;font-size:13px;color:var(--white);margin-bottom:3px;">IkyOwner</div>
+          <div style="font-size:11px;color:var(--text);margin-bottom:10px;">+62 852-3693-6481</div>
+          <button onclick="openWA('6285236936481')" style="width:100%;background:linear-gradient(135deg,rgba(0,255,100,0.15),rgba(0,255,100,0.05));border:1px solid #00ff64;color:#00ff64;padding:9px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:10px;cursor:pointer;letter-spacing:2px;">💬 CHAT OWNER</button>
+        </div>
+        <div style="background:var(--bg3);border:1px solid rgba(255,105,180,0.3);border-radius:10px;padding:14px;">
+          <div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:#ff69b4;margin-bottom:5px;">💗 CE-OWNER</div>
+          <div style="font-family:'Orbitron',sans-serif;font-size:13px;color:var(--white);margin-bottom:3px;">Andisss</div>
+          <div style="font-size:11px;color:var(--text);margin-bottom:10px;">+62 882-7654-6830</div>
+          <button onclick="openWA('6288276546830')" style="width:100%;background:linear-gradient(135deg,rgba(255,105,180,0.15),rgba(255,105,180,0.05));border:1px solid #ff69b4;color:#ff69b4;padding:9px;border-radius:8px;font-family:'Orbitron',sans-serif;font-size:10px;cursor:pointer;letter-spacing:2px;">💬 CHAT CE-OWNER</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- BOTTOM NAV -->
+<nav class="bottom-nav" id="bottomNav" style="display:none;">
+  <button class="nav-item active" onclick="goPage('Dash',this)"><div class="nav-icon">⌂</div><div class="nav-label">BERANDA</div><div class="nav-dot"></div></button>
+  <button class="nav-item" onclick="goPage('Forum',this);loadForum()"><div class="nav-icon">◎</div><div class="nav-label">FORUM</div><div class="nav-dot"></div></button>
+  <button class="nav-item" onclick="goPage('Galeri',this);loadGaleri()"><div class="nav-icon">🖼️</div><div class="nav-label">GALERI</div><div class="nav-dot"></div></button>
+  <button class="nav-item" onclick="goPage('Member',this);loadMembers()"><div class="nav-icon">◉</div><div class="nav-label">MEMBER</div><div class="nav-dot"></div></button>
+  <button class="nav-item" onclick="goPage('Announce',this)"><div class="nav-icon">◆</div><div class="nav-label">INFO</div><div class="nav-dot"></div></button>
+  <button class="nav-item" onclick="goPage('Profil',this)"><div class="nav-icon">◈</div><div class="nav-label">PROFIL</div><div class="nav-dot"></div></button>
+  <button class="nav-item" onclick="goPage('Feedback',this)"><div class="nav-icon">🐛</div><div class="nav-label">FEEDBACK</div><div class="nav-dot"></div></button>
+</nav>
+
+<script>
+const SUPA_URL='https://nqeqwopwspvjuikgdhbf.supabase.co';
+const SUPA_KEY='sb_publishable_-uwUFZM07iaKQ54l0jEzWg_9nnIP5NI';
+let currentUser=null;
+let onlineUsers=new Set();
+const H={'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Content-Type':'application/json','Prefer':'return=representation'};
+
+function rbc(r){return r==='owner'?'owner':r==='ce-owner'?'ceowner':r==='admin'?'admin':r==='moderator'?'mod':r==='percobaan'?'percobaan':'member';}
+function nbc(r){return r==='owner'?'owner':r==='ce-owner'?'ceowner':r==='admin'?'admin':r==='moderator'?'moderator':r==='percobaan'?'percobaan':'';}
+function isStaff(r){return['owner','ce-owner','admin','moderator'].includes(r);}
+
+async function sb(path,method='GET',body=null){
+  const opts={method,headers:H};
+  if(body)opts.body=JSON.stringify(body);
+  const r=await fetch(`${SUPA_URL}/rest/v1/${path}`,opts);
+  if(r.status===204)return[];
+  return await r.json();
+}
+
+function toast(msg,err=false){const t=document.getElementById('toast');t.textContent=msg;t.style.borderColor=err?'#ff6666':'var(--cyan)';t.style.color=err?'#ff6666':'var(--cyan)';t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500);}
+
+// THEME
+function toggleTheme(){
+  const html=document.documentElement;
+  const isDark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('themeBtn').textContent=isDark?'☀️':'🌙';
+  localStorage.setItem('nc-theme',isDark?'light':'dark');
+}
+function initTheme(){
+  const saved=localStorage.getItem('nc-theme')||'dark';
+  document.documentElement.setAttribute('data-theme',saved);
+  document.getElementById('themeBtn').textContent=saved==='dark'?'🌙':'☀️';
+}
+
+// SEARCH
+function toggleSearch(){
+  const bar=document.getElementById('searchBar');
+  const isShown=bar.style.display==='block';
+  bar.style.display=isShown?'none':'block';
+  if(!isShown)document.getElementById('searchInput').focus();
+}
+async function doSearch(q){
+  const el=document.getElementById('searchResults');
+  if(!q||q.length<2){el.style.display='none';return;}
+  el.style.display='block';
+  el.innerHTML='<div style="padding:10px;font-size:12px;color:var(--text);">mencari...</div>';
+  try{
+    const[users,posts]=await Promise.all([
+      sb(`users?username=ilike.*${q}*&select=id,username,role&limit=5`),
+      sb(`forum_posts?title=ilike.*${q}*&select=id,title&limit=5`)
+    ]);
+    let html='';
+    users.forEach(u=>{ html+=`<div class="search-item" onclick="goPage('Member',document.querySelectorAll('.nav-item')[3]);loadMembers();toggleSearch()">👤 ${u.username} <span class="card-badge badge-${rbc(u.role)}">${u.role}</span></div>`; });
+    posts.forEach(p=>{ html+=`<div class="search-item" onclick="goPage('Forum',document.querySelectorAll('.nav-item')[1]);loadForum();toggleSearch()">💬 ${p.title}</div>`; });
+    el.innerHTML=html||'<div style="padding:10px;font-size:12px;color:var(--text);">Tidak ditemukan</div>';
+  }catch(e){el.innerHTML='<div style="padding:10px;font-size:12px;color:var(--text);">Gagal mencari</div>';}
+}
+
+// NOTIF
+let notifData=[];
+async function loadNotif(){
+  try{
+    const ann=await sb('announcements?order=created_at.desc&limit=5&select=*');
+    notifData=ann;
+    const saved=JSON.parse(localStorage.getItem('nc-read-notif')||'[]');
+    const unread=ann.filter(a=>!saved.includes(a.id));
+    document.getElementById('notifDot').style.display=unread.length>0?'block':'none';
+    const el=document.getElementById('notifList');
+    if(!ann||ann.length===0){el.innerHTML='<div class="empty" style="padding:14px;">Tidak ada notifikasi</div>';return;}
+    el.innerHTML=ann.map(a=>`<div class="notif-item ${!saved.includes(a.id)?'unread':''}" onclick="markRead('${a.id}')"><div style="font-size:12px;color:var(--white);">📢 ${esc(a.title)}</div><div class="notif-time">${fDate(a.created_at)}</div></div>`).join('');
+  }catch(e){}
+}
+function markRead(id){
+  const saved=JSON.parse(localStorage.getItem('nc-read-notif')||'[]');
+  if(!saved.includes(id))saved.push(id);
+  localStorage.setItem('nc-read-notif',JSON.stringify(saved));
+  loadNotif();
+}
+function toggleNotif(){
+  const p=document.getElementById('notifPanel');
+  p.classList.toggle('show');
+  if(p.classList.contains('show')){
+    const all=notifData.map(a=>a.id);
+    localStorage.setItem('nc-read-notif',JSON.stringify(all));
+    document.getElementById('notifDot').style.display='none';
+    document.querySelectorAll('.notif-item').forEach(i=>i.classList.remove('unread'));
+  }
+}
+
+// AUTH
+function switchTab(tab){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',(i===0&&tab==='login')||(i===1&&tab==='register')));
+  document.getElementById('loginForm').style.display=tab==='login'?'block':'none';
+  document.getElementById('registerForm').style.display=tab==='register'?'block':'none';
+  document.getElementById('loginAlert').innerHTML='';
+}
+function showAlert(msg,type='error'){document.getElementById('loginAlert').innerHTML=`<div class="alert alert-${type}">${msg}</div>`;}
+
+async function doLogin(){
+  const u=document.getElementById('loginUser').value.trim();
+  const p=document.getElementById('loginPass').value.trim();
+  if(!u||!p)return showAlert('Username dan password wajib diisi');
+  const btn=document.getElementById('btnLogin');btn.disabled=true;btn.textContent='MEMPROSES...';
+  try{
+    const res=await sb(`users?username=eq.${encodeURIComponent(u)}&password=eq.${encodeURIComponent(p)}&select=*`);
+    if(!res||res.length===0)showAlert('Username atau password salah');
+    else{currentUser=res[0];startApp();}
+  }catch(e){showAlert('Koneksi gagal');}
+  btn.disabled=false;btn.textContent='MASUK';
+}
+
+function previewFace(input){const file=input.files[0];if(!file)return;document.getElementById('facePreviewImg').src=URL.createObjectURL(file);document.getElementById('facePreviewWrap').style.display='block';document.getElementById('faceUploadArea').style.display='none';}
+function removeFace(){document.getElementById('facePhoto').value='';document.getElementById('facePreviewWrap').style.display='none';document.getElementById('faceUploadArea').style.display='block';}
+
+async function doRegister(){
+  const u=document.getElementById('regUser').value.trim();
+  const p=document.getElementById('regPass').value.trim();
+  if(!u||!p)return showAlert('Username dan password wajib diisi');
+  if(u.length<3)return showAlert('Username minimal 3 karakter');
+  if(p.length<6)return showAlert('Password minimal 6 karakter');
+  const btn=document.getElementById('btnReg');btn.disabled=true;btn.textContent='MEMPROSES...';
+  try{
+    const check=await sb(`users?username=eq.${encodeURIComponent(u)}&select=id`);
+    if(check&&check.length>0){showAlert('Username sudah dipakai');}
+    else{
+      let face_photo=null;
+      const ff=document.getElementById('facePhoto').files[0];
+      if(ff){const ext=ff.name.split('.').pop();const fname=`face_${Date.now()}.${ext}`;const r=await fetch(`${SUPA_URL}/storage/v1/object/media/${fname}`,{method:'POST',headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Content-Type':ff.type},body:ff});if(r.ok)face_photo=`${SUPA_URL}/storage/v1/object/public/media/${fname}`;}
+      const res=await sb('users','POST',{username:u,password:p,role:'member',face_photo});
+      if(res&&res.length>0){showAlert('Registrasi berhasil! Silakan login.','success');switchTab('login');}
+      else showAlert('Gagal mendaftar');
+    }
+  }catch(e){showAlert('Koneksi gagal');}
+  btn.disabled=false;btn.textContent='DAFTAR';
+}
+
+function startApp(){
+  document.getElementById('loginPage').style.display='none';
+  document.getElementById('mainApp').style.display='block';
+  document.getElementById('navbar').style.display='flex';
+  document.getElementById('bottomNav').style.display='flex';
+  updateBadge(currentUser.role);
+  document.getElementById('dashUsername').textContent=currentUser.username;
+  updateRoleBadge(currentUser.role);
+  updatePanels(currentUser.role);
+  loadAll();
+  loadNotif();
+  // Online status ping every 30s
+  pingOnline();
+  setInterval(pingOnline,30000);
+}
+
+function updateBadge(role){const b=document.getElementById('navBadge');b.textContent=role.toUpperCase();b.className='nav-badge '+nbc(role);}
+function updateRoleBadge(role){document.getElementById('dashRole').innerHTML=`<span class="card-badge badge-${rbc(role)}">${role.toUpperCase()}</span>`;}
+function updatePanels(role){const s=isStaff(role);document.getElementById('adminPanel').style.display=s?'block':'none';document.getElementById('announceForm').style.display=s?'block':'none';if(s)loadAdminMembers();}
+function loadAll(){loadDashboard();loadBiodata();loadForum();loadMembers();loadAnnouncements();}
+
+function logout(){currentUser=null;document.getElementById('loginPage').style.display='flex';document.getElementById('mainApp').style.display='none';document.getElementById('navbar').style.display='none';document.getElementById('bottomNav').style.display='none';document.getElementById('loginUser').value='';document.getElementById('loginPass').value='';goPage('Dash',document.querySelector('.nav-item'));}
+
+function goPage(name,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page'+name).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));el.classList.add('active');document.getElementById('notifPanel').classList.remove('show');document.getElementById('searchBar').style.display='none';}
+
+// ONLINE STATUS
+async function pingOnline(){
+  try{await fetch(`${SUPA_URL}/rest/v1/users?id=eq.${currentUser.id}`,{method:'PATCH',headers:H,body:JSON.stringify({last_seen:new Date().toISOString()})});}catch(e){}
+}
+async function getOnlineUsers(){
+  try{
+    const cutoff=new Date(Date.now()-5*60*1000).toISOString();
+    const users=await sb(`users?last_seen=gte.${cutoff}&select=id`);
+    onlineUsers=new Set(users.map(u=>u.id));
+  }catch(e){}
+}
+
+// DASHBOARD
+async function loadDashboard(){
+  try{
+    const[members,posts,ann]=await Promise.all([sb('users?select=id'),sb('forum_posts?select=id'),sb('announcements?select=id')]);
+    document.getElementById('statMembers').textContent=members.length||0;
+    document.getElementById('statPosts').textContent=posts.length||0;
+    document.getElementById('statAnnounce').textContent=ann.length||0;
+    const latest=await sb('announcements?order=created_at.desc&limit=2&select=*');
+    const el=document.getElementById('dashAnnounce');
+    if(!latest||latest.length===0){el.innerHTML='<div class="empty">// belum ada pengumuman</div>';return;}
+    el.innerHTML=latest.map(a=>`<div class="card"><div class="card-title">${esc(a.title)}</div><div class="card-meta">${fDate(a.created_at)}</div><div class="card-body">${esc(a.content)}</div></div>`).join('');
+  }catch(e){}
+}
+
+// BIODATA
+async function loadBiodata(){
+  try{
+    const res=await sb(`biodata?user_id=eq.${currentUser.id}&select=*`);
+    if(res&&res.length>0){
+      const b=res[0];
+      document.getElementById('bioView').style.display='block';
+      document.getElementById('bioForm').style.display='none';
+      const av=document.getElementById('bioAvatar');
+      if(currentUser.face_photo){av.innerHTML=`<img src="${currentUser.face_photo}" style="width:100%;height:100%;object-fit:cover;">`;}
+      else{av.textContent=currentUser.username.charAt(0).toUpperCase();}
+      document.getElementById('bioViewName').textContent=b.full_name||currentUser.username;
+      document.getElementById('bioViewAge').textContent=b.age?b.age+' tahun':'-';
+      document.getElementById('bioViewCity').textContent=b.city||'-';
+      document.getElementById('bioViewBio').textContent=b.bio||'-';
+      document.getElementById('bioViewSocial').textContent=b.social_link||'-';
+      document.getElementById('bioName').value=b.full_name||'';
+      document.getElementById('bioAge').value=b.age||'';
+      document.getElementById('bioCity').value=b.city||'';
+      document.getElementById('bioBio').value=b.bio||'';
+      document.getElementById('bioSocial').value=b.social_link||'';
+    }else{document.getElementById('bioView').style.display='none';document.getElementById('bioForm').style.display='block';}
+  }catch(e){}
+}
+function editBiodata(){document.getElementById('bioView').style.display='none';document.getElementById('bioForm').style.display='block';}
+async function saveBiodata(){
+  const data={user_id:currentUser.id,full_name:document.getElementById('bioName').value.trim(),age:parseInt(document.getElementById('bioAge').value)||null,city:document.getElementById('bioCity').value.trim(),bio:document.getElementById('bioBio').value.trim(),social_link:document.getElementById('bioSocial').value.trim(),updated_at:new Date().toISOString()};
+  if(!data.full_name)return toast('Nama lengkap wajib diisi',true);
+  try{
+    const check=await sb(`biodata?user_id=eq.${currentUser.id}&select=id`);
+    if(check&&check.length>0){await fetch(`${SUPA_URL}/rest/v1/biodata?user_id=eq.${currentUser.id}`,{method:'PATCH',headers:H,body:JSON.stringify(data)});}
+    else{await sb('biodata','POST',data);}
+    toast('Biodata berhasil disimpan!');loadBiodata();loadMembers();
+  }catch(e){toast('Gagal menyimpan',true);}
+}
+
+// FORUM + LIKES + COMMENTS
+async function loadForum(){
+  const el=document.getElementById('forumList');
+  try{
+    const posts=await sb('forum_posts?order=created_at.desc&select=*');
+    if(!posts||posts.length===0){el.innerHTML='<div class="empty">// belum ada post</div>';return;}
+    const uids=[...new Set(posts.map(p=>p.user_id))];
+    const users=await sb(`users?id=in.(${uids.join(',')})&select=id,username,role,face_photo`);
+    const umap={};users.forEach(u=>umap[u.id]=u);
+    // Load likes
+    const likes=await sb(`post_likes?user_id=eq.${currentUser.id}&select=post_id`);
+    const likedPosts=new Set(likes.map(l=>l.post_id));
+    // Load like counts
+    const likeCounts=await sb('post_likes?select=post_id');
+    const lcMap={};likeCounts.forEach(l=>{lcMap[l.post_id]=(lcMap[l.post_id]||0)+1;});
+    el.innerHTML=posts.map(p=>{
+      const u=umap[p.user_id]||{username:'Unknown',role:'member'};
+      const canDel=currentUser.role==='owner'||currentUser.role==='ce-owner'||currentUser.role==='admin'||p.user_id===currentUser.id;
+      const liked=likedPosts.has(p.id);
+      const lc=lcMap[p.id]||0;
+      return`<div class="card" id="post-${p.id}">
+        <div class="card-title">${esc(p.title)}</div>
+        <div class="card-meta">
+          <span class="card-badge badge-${rbc(u.role)}">${u.role.toUpperCase()}</span>
+          <span onclick="openProfile('${u.id}')" style="cursor:pointer;color:var(--cyan);">${esc(u.username)}</span>
+          <span>· ${fDate(p.created_at)}</span>
+          ${canDel?`<button class="btn-danger" style="margin-left:auto;padding:3px 10px;font-size:10px;" onclick="deletePost('${p.id}')">HAPUS</button>`:''}
+        </div>
+        <div class="card-body">${esc(p.content)}</div>
+        <div class="like-row">
+          <button class="btn-like ${liked?'liked':''}" onclick="toggleLike('${p.id}',${liked})">❤️ <span id="lc-${p.id}">${lc}</span></button>
+          <button class="btn-comment-toggle" onclick="toggleComments('${p.id}')">💬 Komentar</button>
+        </div>
+        <div class="comment-section" id="comments-${p.id}">
+          <div id="comment-list-${p.id}"><div class="loading">memuat</div></div>
+          <div class="comment-input-row">
+            <input class="comment-input" id="comment-input-${p.id}" placeholder="tulis komentar...">
+            <button class="btn-comment-send" onclick="submitComment('${p.id}')">↑</button>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }catch(e){el.innerHTML='<div class="empty">// gagal memuat</div>';}
+}
+
+async function toggleLike(postId,isLiked){
+  try{
+    if(isLiked){
+      await fetch(`${SUPA_URL}/rest/v1/post_likes?post_id=eq.${postId}&user_id=eq.${currentUser.id}`,{method:'DELETE',headers:H});
+    }else{
+      await sb('post_likes','POST',{post_id:postId,user_id:currentUser.id});
+    }
+    // Update UI
+    const btn=document.querySelector(`#post-${postId} .btn-like`);
+    const countEl=document.getElementById(`lc-${postId}`);
+    const newLiked=!isLiked;
+    btn.className=`btn-like ${newLiked?'liked':''}`;
+    btn.setAttribute('onclick',`toggleLike('${postId}',${newLiked})`);
+    countEl.textContent=parseInt(countEl.textContent)+(newLiked?1:-1);
+  }catch(e){toast('Gagal',true);}
+}
+
+async function toggleComments(postId){
+  const section=document.getElementById(`comments-${postId}`);
+  const isShown=section.style.display==='block';
+  section.style.display=isShown?'none':'block';
+  if(!isShown)loadComments(postId);
+}
+
+async function loadComments(postId){
+  const el=document.getElementById(`comment-list-${postId}`);
+  try{
+    const comments=await sb(`post_comments?post_id=eq.${postId}&order=created_at.asc&select=*`);
+    if(!comments||comments.length===0){el.innerHTML='<div style="font-size:11px;color:var(--text);padding:6px 0;">Belum ada komentar</div>';return;}
+    const uids=[...new Set(comments.map(c=>c.user_id))];
+    const users=await sb(`users?id=in.(${uids.join(',')})&select=id,username,face_photo`);
+    const umap={};users.forEach(u=>umap[u.id]=u);
+    el.innerHTML=comments.map(c=>{
+      const u=umap[c.user_id]||{username:'?'};
+      const avatar=u.face_photo?`<img src="${u.face_photo}" style="width:100%;height:100%;object-fit:cover;">`:u.username.charAt(0).toUpperCase();
+      return`<div class="comment-item"><div class="comment-avatar">${avatar}</div><div class="comment-body"><div class="comment-user">${esc(u.username)}</div><div class="comment-text">${esc(c.content)}</div></div></div>`;
+    }).join('');
+  }catch(e){el.innerHTML='<div style="font-size:11px;color:var(--text);">Gagal memuat</div>';}
+}
+
+async function submitComment(postId){
+  const input=document.getElementById(`comment-input-${postId}`);
+  const content=input.value.trim();
+  if(!content)return;
+  try{
+    await sb('post_comments','POST',{post_id:postId,user_id:currentUser.id,content});
+    input.value='';
+    loadComments(postId);
+  }catch(e){toast('Gagal kirim komentar',true);}
+}
+
+async function submitPost(){
+  const title=document.getElementById('forumTitle').value.trim();
+  const content=document.getElementById('forumContent').value.trim();
+  if(!title||!content)return toast('Judul dan isi wajib diisi',true);
+  const btn=document.getElementById('btnPost');btn.disabled=true;btn.textContent='MENGIRIM...';
+  try{
+    await sb('forum_posts','POST',{user_id:currentUser.id,title,content});
+    document.getElementById('forumTitle').value='';document.getElementById('forumContent').value='';
+    toast('Post berhasil dikirim!');loadForum();loadDashboard();
+  }catch(e){toast('Gagal mengirim post',true);}
+  btn.disabled=false;btn.textContent='KIRIM POST';
+}
+async function deletePost(id){if(!confirm('Hapus post ini?'))return;await fetch(`${SUPA_URL}/rest/v1/forum_posts?id=eq.${id}`,{method:'DELETE',headers:H});toast('Post dihapus');loadForum();loadDashboard();}
+
+// MEMBER + PROFILE CARD
+async function loadMembers(){
+  const el=document.getElementById('memberList');
+  try{
+    await getOnlineUsers();
+    const users=await sb('users?select=id,username,role,face_photo,last_seen,created_at&order=created_at.asc');
+    const bios=await sb('biodata?select=user_id,full_name,city');
+    const bmap={};bios.forEach(b=>bmap[b.user_id]=b);
+    if(!users||users.length===0){el.innerHTML='<div class="empty">// belum ada member</div>';return;}
+    el.innerHTML=users.map(u=>{
+      const b=bmap[u.id]||{};
+      const isOnline=onlineUsers.has(u.id)||(u.last_seen&&new Date()-new Date(u.last_seen)<5*60*1000);
+      const avatar=u.face_photo?`<img src="${u.face_photo}" style="width:100%;height:100%;object-fit:cover;">`:u.username.charAt(0).toUpperCase();
+      return`<div class="member-card" onclick="openProfile('${u.id}')">
+        <div class="member-avatar">${avatar}</div>
+        <div class="member-info">
+          <div class="member-name">${esc(u.username)}</div>
+          <div class="member-detail"><span class="card-badge badge-${rbc(u.role)}">${u.role.toUpperCase()}</span>${b.city?esc(b.city):''}${b.full_name?' · '+esc(b.full_name):''}</div>
+        </div>
+        <div class="online-indicator ${isOnline?'online':''}"></div>
+      </div>`;
+    }).join('');
+  }catch(e){el.innerHTML='<div class="empty">// gagal memuat</div>';}
+}
+
+// PROFILE MODAL
+let chatWithUser=null;
+async function openProfile(uid){
+  if(uid===currentUser.id)return;
+  try{
+    const users=await sb(`users?id=eq.${uid}&select=*`);
+    if(!users||users.length===0)return;
+    const u=users[0];
+    const bios=await sb(`biodata?user_id=eq.${uid}&select=*`);
+    const b=bios&&bios.length>0?bios[0]:{};
+    const av=document.getElementById('modalAvatar');
+    if(u.face_photo){av.innerHTML=`<img src="${u.face_photo}" style="width:100%;height:100%;object-fit:cover;border-radius:12px;">`;}
+    else{av.textContent=u.username.charAt(0).toUpperCase();}
+    document.getElementById('modalName').textContent=u.username;
+    document.getElementById('modalBadge').innerHTML=`<span class="card-badge badge-${rbc(u.role)}">${u.role.toUpperCase()}</span>`;
+    document.getElementById('modalGrid').innerHTML=`
+      <div class="profile-item"><div class="profile-item-label">USIA</div><div class="profile-item-value">${b.age?b.age+' tahun':'-'}</div></div>
+      <div class="profile-item"><div class="profile-item-label">KOTA</div><div class="profile-item-value">${b.city||'-'}</div></div>`;
+    document.getElementById('modalBio').innerHTML=`<div style="font-size:9px;color:var(--text);font-family:'Share Tech Mono',monospace;margin-bottom:5px;">BIO</div>${esc(b.bio||'-')}`;
+    const waBtn=document.getElementById('modalWA');
+    if(b.social_link){waBtn.textContent='🔗 SOCIAL';waBtn.onclick=()=>window.open(b.social_link,'_blank');}
+    else{waBtn.textContent='🔗 SOCIAL';waBtn.onclick=()=>toast('Tidak ada social link');}
+    // CHAT button
+    chatWithUser=u;
+    document.getElementById('modalChat').onclick=()=>openChat(u);
+    document.getElementById('profileModal').classList.add('show');
+  }catch(e){}
+}
+function closeProfile(e){if(e.target===document.getElementById('profileModal'))document.getElementById('profileModal').classList.remove('show');}
+
+// CHAT
+let chatInterval=null;
+function openChat(user){
+  document.getElementById('profileModal').classList.remove('show');
+  document.getElementById('chatWithName').textContent=user.username.toUpperCase();
+  document.getElementById('chatWithRole').textContent=`// ${user.role}`;
+  chatWithUser=user;
+  goPage('Chat',document.querySelector('.nav-item'));
+  loadMessages();
+  if(chatInterval)clearInterval(chatInterval);
+  chatInterval=setInterval(loadMessages,5000);
+}
+function backFromChat(){
+  if(chatInterval)clearInterval(chatInterval);
+  chatInterval=null;
+  goPage('Member',document.querySelectorAll('.nav-item')[3]);
+  loadMembers();
+}
+async function loadMessages(){
+  if(!chatWithUser)return;
+  const el=document.getElementById('chatMessages');
+  try{
+    const msgs=await sb(`messages?or=(and(sender_id.eq.${currentUser.id},receiver_id.eq.${chatWithUser.id}),and(sender_id.eq.${chatWithUser.id},receiver_id.eq.${currentUser.id}))&order=created_at.asc&select=*`);
+    if(!msgs||msgs.length===0){el.innerHTML='<div class="empty" style="padding:20px;">// belum ada pesan. mulai chat!</div>';return;}
+    el.innerHTML=msgs.map(m=>{
+      const isOut=m.sender_id===currentUser.id;
+      const name=isOut?currentUser.username:chatWithUser.username;
+      return`<div class="msg-wrap ${isOut?'out':'in'}">
+        ${!isOut?`<div class="msg-sender">${esc(name)}</div>`:''}
+        <div class="msg-bubble ${isOut?'msg-out':'msg-in'}">${esc(m.content)}</div>
+        <div class="msg-time">${fTime(m.created_at)}</div>
+      </div>`;
+    }).join('');
+    el.scrollTop=el.scrollHeight;
+    // Mark as read
+    await fetch(`${SUPA_URL}/rest/v1/messages?sender_id=eq.${chatWithUser.id}&receiver_id=eq.${currentUser.id}&is_read=eq.false`,{method:'PATCH',headers:H,body:JSON.stringify({is_read:true})});
+  }catch(e){el.innerHTML='<div class="empty">// gagal memuat pesan</div>';}
+}
+async function sendMessage(){
+  const input=document.getElementById('chatInput');
+  const content=input.value.trim();
+  if(!content||!chatWithUser)return;
+  input.value='';
+  try{
+    await sb('messages','POST',{sender_id:currentUser.id,receiver_id:chatWithUser.id,content});
+    loadMessages();
+  }catch(e){toast('Gagal kirim pesan',true);}
+}
+
+// GALERI
+function previewGaleri(input){const file=input.files[0];if(!file)return;const url=URL.createObjectURL(file);document.getElementById('galeriThumb').style.display='block';document.getElementById('galeriUploadArea').style.display='none';const isImg=file.type.startsWith('image/');document.getElementById('galeriImgPreview').src=isImg?url:'';document.getElementById('galeriImgPreview').style.display=isImg?'block':'none';document.getElementById('galeriVidPreview').src=isImg?'':url;document.getElementById('galeriVidPreview').style.display=isImg?'none':'block';}
+function removeGaleri(){document.getElementById('galeriFile').value='';document.getElementById('galeriThumb').style.display='none';document.getElementById('galeriUploadArea').style.display='block';}
+async function submitGaleri(){
+  const title=document.getElementById('galeriTitle').value.trim();
+  const file=document.getElementById('galeriFile').files[0];
+  if(!title)return toast('Judul wajib diisi',true);
+  if(!file)return toast('Pilih foto atau video dulu',true);
+  if(file.size>10*1024*1024)return toast('Maksimal 10MB',true);
+  const btn=document.getElementById('btnGaleri');btn.disabled=true;btn.textContent='MENGUPLOAD...';
+  try{
+    const ext=file.name.split('.').pop().toLowerCase();
+    const fname=`galeri_${Date.now()}_${Math.random().toString(36).slice(2)}.${ext}`;
+    document.getElementById('galeriProgress').style.display='block';
+    document.getElementById('galeriProgressFill').style.width='20%';
+    const r=await fetch(`${SUPA_URL}/storage/v1/object/media/${fname}`,{method:'POST',headers:{'apikey':SUPA_KEY,'Authorization':`Bearer ${SUPA_KEY}`,'Content-Type':file.type,'x-upsert':'true'},body:file});
+    document.getElementById('galeriProgressFill').style.width='80%';
+    if(!r.ok){const err=await r.json().catch(()=>({}));throw new Error(err.message||'Upload gagal');}
+    const media_url=`${SUPA_URL}/storage/v1/object/public/media/${fname}`;
+    const media_type=file.type.startsWith('image/')?'image':'video';
+    const desc=document.getElementById('galeriDesc').value.trim();
+    await sb('galeri','POST',{user_id:currentUser.id,title,description:desc,media_url,media_type});
+    document.getElementById('galeriProgressFill').style.width='100%';
+    setTimeout(()=>{document.getElementById('galeriProgress').style.display='none';document.getElementById('galeriProgressFill').style.width='0%';},600);
+    document.getElementById('galeriTitle').value='';document.getElementById('galeriDesc').value='';removeGaleri();
+    toast('Upload berhasil! 🎉');loadGaleri();
+  }catch(e){document.getElementById('galeriProgress').style.display='none';toast('Gagal: '+e.message,true);}
+  btn.disabled=false;btn.textContent='UPLOAD';
+}
+async function loadGaleri(){
+  const el=document.getElementById('galeriList');if(!el)return;
+  el.innerHTML='<div class="loading">memuat</div>';
+  try{
+    const items=await sb('galeri?order=created_at.desc&select=*');
+    if(!items||items.length===0){el.innerHTML='<div class="empty">// belum ada foto atau video</div>';return;}
+    const uids=[...new Set(items.map(i=>i.user_id))];
+    const users=await sb(`users?id=in.(${uids.join(',')})&select=id,username,role`);
+    const umap={};users.forEach(u=>umap[u.id]=u);
+    el.innerHTML=`<div class="galeri-grid">${items.map(item=>{
+      const u=umap[item.user_id]||{username:'?',role:'member'};
+      const canDel=currentUser.role==='owner'||currentUser.role==='ce-owner'||currentUser.role==='admin'||item.user_id===currentUser.id;
+      const media=item.media_type==='image'?`<img src="${item.media_url}" onclick="window.open('${item.media_url}','_blank')" style="cursor:pointer;">`:`<video src="${item.media_url}" controls playsinline></video>`;
+      return`<div class="galeri-item">${media}${canDel?`<button class="galeri-del" onclick="deleteGaleri('${item.id}')">✕</button>`:''}<div class="galeri-info"><div class="galeri-title">${esc(item.title)}</div><div class="galeri-meta"><span class="card-badge badge-${rbc(u.role)}" style="font-size:8px;padding:1px 4px;">${u.role.toUpperCase()}</span> ${esc(u.username)}</div></div></div>`;
+    }).join('')}</div>`;
+  }catch(e){el.innerHTML='<div class="empty">// gagal memuat</div>';}
+}
+async function deleteGaleri(id){if(!confirm('Hapus?'))return;await fetch(`${SUPA_URL}/rest/v1/galeri?id=eq.${id}`,{method:'DELETE',headers:H});toast('Dihapus');loadGaleri();}
+
+// ANNOUNCEMENTS
+async function loadAnnouncements(){
+  const el=document.getElementById('announceList');
+  try{
+    const ann=await sb('announcements?order=created_at.desc&select=*');
+    if(!ann||ann.length===0){el.innerHTML='<div class="empty">// belum ada pengumuman</div>';return;}
+    el.innerHTML=ann.map(a=>{const canDel=isStaff(currentUser.role);return`<div class="card"><div class="card-title">${esc(a.title)}</div><div class="card-meta">${fDate(a.created_at)}${canDel?`<button class="btn-danger" style="margin-left:auto;" onclick="deleteAnnounce('${a.id}')">HAPUS</button>`:''}</div><div class="card-body">${esc(a.content)}</div></div>`;}).join('');
+  }catch(e){}
+}
+async function submitAnnounce(){
+  const title=document.getElementById('annTitle').value.trim();const content=document.getElementById('annContent').value.trim();
+  if(!title||!content)return toast('Judul dan isi wajib diisi',true);
+  try{await sb('announcements','POST',{title,content,created_by:currentUser.id});document.getElementById('annTitle').value='';document.getElementById('annContent').value='';toast('Pengumuman diposting!');loadAnnouncements();loadDashboard();loadNotif();}catch(e){toast('Gagal',true);}
+}
+async function deleteAnnounce(id){if(!confirm('Hapus?'))return;await fetch(`${SUPA_URL}/rest/v1/announcements?id=eq.${id}`,{method:'DELETE',headers:H});toast('Dihapus');loadAnnouncements();loadDashboard();}
+
+// ADMIN
+async function loadAdminMembers(){
+  const el=document.getElementById('adminMemberList');
+  try{
+    const users=await sb('users?select=id,username,role&order=created_at.asc');
+    el.innerHTML=users.map(u=>{
+      const isMe=u.id===currentUser.id;
+      const canManage=(currentUser.role==='owner'||currentUser.role==='ce-owner')&&!isMe;
+      const canKick=!isMe&&(currentUser.role==='owner'||currentUser.role==='ce-owner'||(currentUser.role==='admin'&&u.role==='member')||(currentUser.role==='moderator'&&u.role==='member'));
+      return`<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:8px;background:var(--bg3);border-radius:8px;border:1px solid var(--border);">
+        <span style="font-family:'Orbitron',sans-serif;font-size:12px;color:var(--white);flex:1;">${esc(u.username)}</span>
+        ${canManage?`<select onchange="changeRole('${u.id}',this.value)" style="background:var(--bg2);border:1px solid var(--border);color:var(--cyan);padding:4px 6px;border-radius:4px;font-family:'Share Tech Mono',monospace;font-size:10px;">
+          <option value="percobaan" ${u.role==='percobaan'?'selected':''}>PERCOBAAN</option>
+          <option value="member" ${u.role==='member'?'selected':''}>MEMBER</option>
+          <option value="moderator" ${u.role==='moderator'?'selected':''}>MODERATOR</option>
+          <option value="admin" ${u.role==='admin'?'selected':''}>ADMIN</option>
+          <option value="ce-owner" ${u.role==='ce-owner'?'selected':''}>CE-OWNER</option>
+        </select>`:`<span class="card-badge badge-${rbc(u.role)}">${u.role.toUpperCase()}</span>`}
+        ${canKick?`<button class="btn-danger" style="padding:3px 8px;font-size:10px;" onclick="deleteUser('${u.id}','${u.username}')">KICK</button>`:''}
+      </div>`;
+    }).join('');
+  }catch(e){}
+}
+async function changeRole(uid,role){
+  try{
+    await fetch(`${SUPA_URL}/rest/v1/users?id=eq.${uid}`,{method:'PATCH',headers:H,body:JSON.stringify({role})});
+    toast('Role diubah!');
+    if(uid===currentUser.id){currentUser.role=role;updateBadge(role);updateRoleBadge(role);updatePanels(role);}
+    loadMembers();loadAdminMembers();
+  }catch(e){toast('Gagal',true);}
+}
+async function deleteUser(uid,uname){if(!confirm(`Kick "${uname}"?`))return;await fetch(`${SUPA_URL}/rest/v1/users?id=eq.${uid}`,{method:'DELETE',headers:H});toast(`${uname} di-kick`);loadAdminMembers();loadMembers();loadDashboard();}
+
+function openWA(number){const msg=encodeURIComponent(`Halo, saya ${currentUser?currentUser.username:'Member'} dari NUSACYBERA Beta V5. Ingin melaporkan masalah:\n\n[Jelaskan masalahmu]`);window.open(`https://wa.me/${number}?text=${msg}`,'_blank');}
+function esc(s){if(!s)return'';return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fDate(d){if(!d)return'';return new Date(d).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});}
+function fTime(d){if(!d)return'';return new Date(d).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'){if(document.getElementById('loginForm').style.display!=='none')doLogin();else if(document.getElementById('registerForm').style.display!=='none')doRegister();}});
+document.addEventListener('click',e=>{if(!e.target.closest('.notif-panel')&&!e.target.closest('.btn-notif'))document.getElementById('notifPanel').classList.remove('show');});
+initTheme();
+</script>
+</body>
+</html>
